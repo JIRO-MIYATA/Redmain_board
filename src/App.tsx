@@ -1560,6 +1560,9 @@ export default function App() {
                     <th style={{ padding: '8px', fontWeight: 600, color: 'var(--text-secondary)' }}>トラッカー</th>
                     <th style={{ padding: '8px', fontWeight: 600, color: 'var(--text-secondary)' }}>題名</th>
                     <th style={{ padding: '8px', fontWeight: 600, color: 'var(--text-secondary)' }}>ステータス</th>
+                    {selectedTicketPopup.title.includes('電話') && (
+                      <th style={{ padding: '8px', fontWeight: 600, color: 'var(--text-secondary)', textAlign: 'center' }}>電話</th>
+                    )}
                     <th style={{ padding: '8px', fontWeight: 600, color: 'var(--text-secondary)', textAlign: 'right' }}>実績工数</th>
                   </tr>
                 </thead>
@@ -1623,6 +1626,15 @@ export default function App() {
                               {issue.status}
                             </span>
                           </td>
+                          {selectedTicketPopup.title.includes('電話') && (
+                            <td style={{ padding: '10px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                              {issue.inquiry_channel === '電話' ? (
+                                <span style={{ color: 'var(--color-success)', fontWeight: 700, fontSize: '14px' }}>○</span>
+                              ) : (
+                                <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>-</span>
+                              )}
+                            </td>
+                          )}
                           <td style={{ padding: '10px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                             {issue.spent_hours ? `${issue.spent_hours.toFixed(1)} h` : '-'}
                           </td>
@@ -1631,7 +1643,7 @@ export default function App() {
                     })
                   ) : (
                     <tr>
-                      <td colSpan={5} style={{ padding: '20px 8px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                      <td colSpan={selectedTicketPopup.title.includes('電話') ? 6 : 5} style={{ padding: '20px 8px', textAlign: 'center', color: 'var(--text-muted)' }}>
                         親チケットはありません。
                       </td>
                     </tr>
