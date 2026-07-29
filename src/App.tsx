@@ -27,7 +27,7 @@ export default function App() {
     title: string;
     issues: Issue[];
   } | null>(null); // チケット内訳詳細ポップアップ用
-  const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'thisMonth' | 'lastMonth' | 'thisYear' | 'lastYear'>('all'); // 期間フィルター
+  const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'yesterday' | 'thisMonth' | 'lastMonth' | 'thisYear' | 'lastYear'>('all'); // 期間フィルター
 
   // フィルター状態
   const [selectedProject, setSelectedProject] = useState('All');
@@ -311,6 +311,11 @@ export default function App() {
     switch (dateFilter) {
       case 'today':
         return updatedYear === nowYear && updatedMonth === nowMonth && updatedDay === nowDay;
+      case 'yesterday': {
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
+        return updatedYear === yesterday.getFullYear() && updatedMonth === yesterday.getMonth() && updatedDay === yesterday.getDate();
+      }
       case 'thisMonth':
         return updatedYear === nowYear && updatedMonth === nowMonth;
       case 'lastMonth': {
@@ -492,10 +497,10 @@ export default function App() {
       });
       const totalParentCount = parentIssues.length;
 
-      // 分子: その中でトラッカーが「電話」かつステータスが「完了」の親チケット数
+      // 分子: その中で問合わせチャネルが「電話」かつステータスが「完了」の親チケット数
       const phoneCompletedCount = parentIssues.filter(issue => {
         return (
-          issue.tracker === '電話' &&
+          issue.inquiry_channel === '電話' &&
           issue.status === '完了'
         );
       }).length;
@@ -734,10 +739,11 @@ export default function App() {
           <span style={{ fontSize: '13px', color: 'var(--text-secondary)', fontWeight: 600, marginRight: '8px' }}>
             集計対象期間 (更新日基準):
           </span>
-          {(['all', 'today', 'thisMonth', 'lastMonth', 'thisYear', 'lastYear'] as const).map(filterType => {
+          {(['all', 'today', 'yesterday', 'thisMonth', 'lastMonth', 'thisYear', 'lastYear'] as const).map(filterType => {
             const labels = {
               all: '全期間',
               today: '当日',
+              yesterday: '前日',
               thisMonth: '当月',
               lastMonth: '前月',
               thisYear: '当年',

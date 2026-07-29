@@ -11,6 +11,7 @@ export interface Issue {
   estimated_hours: number;
   spent_hours: number;
   parent_id: number | null;
+  inquiry_channel: string;
 }
 
 export interface TimeEntry {

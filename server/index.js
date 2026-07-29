@@ -53,7 +53,7 @@ async function fetchRedmineData() {
 
   // 100件ずつループして全件取得
   while (allIssues.length < totalCount && allIssues.length < maxIssuesLimit) {
-    const url = `${baseUrl}/issues.json?status_id=*&limit=${limit}&offset=${offset}&sort=updated_on:desc`;
+    const url = `${baseUrl}/issues.json?status_id=*&limit=${limit}&offset=${offset}&sort=updated_on:desc&include=custom_fields`;
     
     const response = await fetch(url, {
       method: 'GET',
@@ -131,20 +131,25 @@ async function fetchRedmineData() {
   console.log(`Successfully fetched ${allTimeEntries.length} time entries.`);
 
   // データの正規化
-  const normalizedIssues = allIssues.map(issue => ({
-    id: issue.id,
-    subject: issue.subject,
-    project: issue.project ? issue.project.name : '未設定',
-    tracker: issue.tracker ? issue.tracker.name : '未設定',
-    status: issue.status ? issue.status.name : '未設定',
-    priority: issue.priority ? issue.priority.name : '未設定',
-    assigned_to: issue.assigned_to ? issue.assigned_to.name : '未設定',
-    due_date: issue.due_date || null,
-    updated_on: issue.updated_on,
-    estimated_hours: issue.estimated_hours || 0,
-    spent_hours: issue.spent_hours || 0,
-    parent_id: issue.parent ? issue.parent.id : null
-  }));
+  const normalizedIssues = allIssues.map(issue => {
+    const customFields = issue.custom_fields || [];
+    const inquiryChannelField = customFields.find(cf => cf.name === '問合わせチャネル');
+    return {
+      id: issue.id,
+      subject: issue.subject,
+      project: issue.project ? issue.project.name : '未設定',
+      tracker: issue.tracker ? issue.tracker.name : '未設定',
+      status: issue.status ? issue.status.name : '未設定',
+      priority: issue.priority ? issue.priority.name : '未設定',
+      assigned_to: issue.assigned_to ? issue.assigned_to.name : '未設定',
+      due_date: issue.due_date || null,
+      updated_on: issue.updated_on,
+      estimated_hours: issue.estimated_hours || 0,
+      spent_hours: issue.spent_hours || 0,
+      parent_id: issue.parent ? issue.parent.id : null,
+      inquiry_channel: inquiryChannelField ? (inquiryChannelField.value || '') : ''
+    };
+  });
 
   // チケットIDから件名へのマッピング用オブジェクト作成
   const issueSubjectMap = {};
