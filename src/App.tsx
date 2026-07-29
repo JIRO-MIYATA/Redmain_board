@@ -1560,7 +1560,7 @@ export default function App() {
                     <th style={{ padding: '8px', fontWeight: 600, color: 'var(--text-secondary)' }}>トラッカー</th>
                     <th style={{ padding: '8px', fontWeight: 600, color: 'var(--text-secondary)' }}>題名</th>
                     <th style={{ padding: '8px', fontWeight: 600, color: 'var(--text-secondary)' }}>ステータス</th>
-                    {selectedTicketPopup.title.includes('電話') && (
+                    {(selectedTicketPopup.title.includes('電話') || selectedTicketPopup.title.includes('問い合わせ総数')) && (
                       <th style={{ padding: '8px', fontWeight: 600, color: 'var(--text-secondary)', textAlign: 'center' }}>電話</th>
                     )}
                     <th style={{ padding: '8px', fontWeight: 600, color: 'var(--text-secondary)', textAlign: 'right' }}>実績工数</th>
@@ -1626,7 +1626,7 @@ export default function App() {
                               {issue.status}
                             </span>
                           </td>
-                          {selectedTicketPopup.title.includes('電話') && (
+                          {(selectedTicketPopup.title.includes('電話') || selectedTicketPopup.title.includes('問い合わせ総数')) && (
                             <td style={{ padding: '10px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                               {issue.inquiry_channel === '電話' ? (
                                 <span style={{ color: 'var(--color-success)', fontWeight: 700, fontSize: '14px' }}>○</span>
@@ -1643,7 +1643,7 @@ export default function App() {
                     })
                   ) : (
                     <tr>
-                      <td colSpan={selectedTicketPopup.title.includes('電話') ? 6 : 5} style={{ padding: '20px 8px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                      <td colSpan={(selectedTicketPopup.title.includes('電話') || selectedTicketPopup.title.includes('問い合わせ総数')) ? 6 : 5} style={{ padding: '20px 8px', textAlign: 'center', color: 'var(--text-muted)' }}>
                         親チケットはありません。
                       </td>
                     </tr>
