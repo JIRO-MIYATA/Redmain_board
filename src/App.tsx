@@ -139,7 +139,7 @@ export default function App() {
     });
 
     setSelectedTicketPopup({
-      title: `${assignee} の電話問い合わせ対象親チケット一覧`,
+      title: `${assignee} の問い合わせ総数 親チケット一覧`,
       issues: targetIssues
     });
   };
@@ -486,7 +486,7 @@ export default function App() {
     const assignees = data.data.meta.assignees || [];
     
     return assignees.map(assignee => {
-      // 分母: プロジェクト「01.システムＱ＆Ａ」における、その担当者の親チケット総数 (完了・未完了含む、期間内)
+      // 分母: プロジェクト「01.システムＱ＆Ａ」における、その担当者の親チケット総数 (ステータス・チャネル問わず、期間内)
       const parentIssues = issues.filter(issue => {
         return (
           checkDateFilter(issue.updated_on) &&
@@ -495,22 +495,19 @@ export default function App() {
           issue.parent_id === null
         );
       });
-      const totalParentCount = parentIssues.length;
+      const totalCount = parentIssues.length;
 
-      // 分子: その中で問合わせチャネルが「電話」かつステータスが「完了」の親チケット数
-      const phoneCompletedCount = parentIssues.filter(issue => {
-        return (
-          issue.inquiry_channel === '電話' &&
-          issue.status === '完了'
-        );
+      // 分子: その中で問合わせチャネルが「電話」の親チケット数 (ステータス問わず)
+      const phoneCount = parentIssues.filter(issue => {
+        return issue.inquiry_channel === '電話';
       }).length;
 
-      const ratio = totalParentCount > 0 ? (phoneCompletedCount / totalParentCount) * 100 : null;
+      const ratio = totalCount > 0 ? (phoneCount / totalCount) * 100 : null;
 
       return {
         assignee,
-        phoneCompletedCount,
-        totalParentCount,
+        phoneCount,
+        totalCount,
         ratio
       };
     });
@@ -910,8 +907,8 @@ export default function App() {
                 <thead>
                   <tr style={{ borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
                     <th style={{ padding: '12px 8px', fontWeight: 600, color: 'var(--text-secondary)' }}>担当者</th>
-                    <th style={{ padding: '12px 8px', fontWeight: 600, color: 'var(--text-secondary)', textAlign: 'right' }}>電話完了数 (親)</th>
-                    <th style={{ padding: '12px 8px', fontWeight: 600, color: 'var(--text-secondary)', textAlign: 'right' }}>総親チケット数</th>
+                    <th style={{ padding: '12px 8px', fontWeight: 600, color: 'var(--text-secondary)', textAlign: 'right' }}>総数</th>
+                    <th style={{ padding: '12px 8px', fontWeight: 600, color: 'var(--text-secondary)', textAlign: 'right' }}>電話件数</th>
                     <th style={{ padding: '12px 8px', fontWeight: 600, color: 'var(--text-secondary)', textAlign: 'right' }}>電話問い合わせ比率</th>
                   </tr>
                 </thead>
@@ -940,10 +937,9 @@ export default function App() {
                         }}
                       >
                         <td style={{ padding: '12px 8px', fontWeight: 500 }}>{row.assignee}</td>
-                        <td style={{ padding: '12px 8px', textAlign: 'right' }}>{row.phoneCompletedCount} 件</td>
                         <td style={{ padding: '12px 8px', textAlign: 'right' }}>
-                          {row.totalParentCount > 0 ? (
-                            <span 
+                          {row.totalCount > 0 ? (
+                            <span
                               onClick={() => handleTotalParentClick(row.assignee)}
                               style={{
                                 cursor: 'pointer',
@@ -973,12 +969,13 @@ export default function App() {
                                 e.currentTarget.style.borderColor = 'rgba(6, 182, 212, 0.15)';
                               }}
                             >
-                              {row.totalParentCount} 件
+                              {row.totalCount} 件
                             </span>
                           ) : (
                             <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>0 件</span>
                           )}
                         </td>
+                        <td style={{ padding: '12px 8px', textAlign: 'right' }}>{row.phoneCount} 件</td>
                         <td style={{ 
                           padding: '12px 8px', 
                           textAlign: 'right', 
