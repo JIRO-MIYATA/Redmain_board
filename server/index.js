@@ -133,7 +133,7 @@ async function fetchRedmineData() {
   // データの正規化
   const normalizedIssues = allIssues.map(issue => {
     const customFields = issue.custom_fields || [];
-    const inquiryChannelField = customFields.find(cf => cf.name === '問合わせチャネル');
+    const inquiryChannelField = customFields.find(cf => cf.name === '問合せチャネル');
     return {
       id: issue.id,
       subject: issue.subject,
