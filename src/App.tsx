@@ -125,7 +125,7 @@ export default function App() {
     resetPage();
   };
 
-  // 電話問い合わせ比率の「総親チケット数」クリック時のポップアップ表示
+  // 電話問い合わせ比率の「総数」クリック時のポップアップ表示
   const handleTotalParentClick = (assignee: string) => {
     if (!data || !data.data || !data.data.issues) return;
 
@@ -140,6 +140,26 @@ export default function App() {
 
     setSelectedTicketPopup({
       title: `${assignee} の問い合わせ総数 親チケット一覧`,
+      issues: targetIssues
+    });
+  };
+
+  // 電話問い合わせ比率の「電話件数」クリック時のポップアップ表示
+  const handlePhoneCountClick = (assignee: string) => {
+    if (!data || !data.data || !data.data.issues) return;
+
+    const targetIssues = data.data.issues.filter(issue => {
+      return (
+        checkDateFilter(issue.updated_on) &&
+        issue.project === '01.システムＱ＆Ａ' &&
+        issue.assigned_to === assignee &&
+        issue.parent_id === null &&
+        issue.inquiry_channel === '電話'
+      );
+    });
+
+    setSelectedTicketPopup({
+      title: `${assignee} の電話問い合わせ 親チケット一覧`,
       issues: targetIssues
     });
   };
@@ -975,7 +995,44 @@ export default function App() {
                             <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>0 件</span>
                           )}
                         </td>
-                        <td style={{ padding: '12px 8px', textAlign: 'right' }}>{row.phoneCount} 件</td>
+                        <td style={{ padding: '12px 8px', textAlign: 'right' }}>
+                          {row.phoneCount > 0 ? (
+                            <span
+                              onClick={() => handlePhoneCountClick(row.assignee)}
+                              style={{
+                                cursor: 'pointer',
+                                fontWeight: 700,
+                                color: 'var(--color-info)',
+                                transition: 'all var(--transition-fast)',
+                                padding: '4px 10px',
+                                borderRadius: '12px',
+                                backgroundColor: 'rgba(6, 182, 212, 0.08)',
+                                display: 'inline-block',
+                                minWidth: '50px',
+                                border: '1px solid rgba(6, 182, 212, 0.15)',
+                                textAlign: 'center'
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.backgroundColor = 'var(--color-info)';
+                                e.currentTarget.style.color = 'white';
+                                e.currentTarget.style.transform = 'translateY(-1px)';
+                                e.currentTarget.style.boxShadow = '0 2px 6px rgba(6, 182, 212, 0.25)';
+                                e.currentTarget.style.borderColor = 'var(--color-info)';
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = 'rgba(6, 182, 212, 0.08)';
+                                e.currentTarget.style.color = 'var(--color-info)';
+                                e.currentTarget.style.transform = 'none';
+                                e.currentTarget.style.boxShadow = 'none';
+                                e.currentTarget.style.borderColor = 'rgba(6, 182, 212, 0.15)';
+                              }}
+                            >
+                              {row.phoneCount} 件
+                            </span>
+                          ) : (
+                            <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>0 件</span>
+                          )}
+                        </td>
                         <td style={{ 
                           padding: '12px 8px', 
                           textAlign: 'right', 
